@@ -1,0 +1,11 @@
+__pycache__/
+**/migrations/
+db.sqlite3
+.env
+
+.coverage
+coverage-reports/
+xunit-reports/
+
+.DS_Store
+.pytest_cache

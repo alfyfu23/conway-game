@@ -1,0 +1,11 @@
+django==5.1.6
+
+django-cors-headers
+# pymysql
+# mysqlclient
+
+pytest
+pytest-django
+coverage
+
+uwsgi
