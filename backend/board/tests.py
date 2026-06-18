@@ -10,30 +10,22 @@ import base64
 
 from utils.utils_jwt import EXPIRE_IN_SECONDS, SALT, b64url_encode
 
-# Create your tests here.
 class BoardTests(TestCase):
-    # Initializer
     def setUp(self):
         holder = User.objects.create(name="alice", password="123456")
         Board.objects.create(user=holder, board_state="1"*2500, board_name="alice's board")
         
-    # ! Utility functions
     def generate_jwt_token(self, username: str, payload: dict, salt: str):
-        # * header
         header = {
             "alg": "HS256",
             "typ": "JWT"
         }
-        # dump to str. remove `\n` and space after `:`
         header_str = json.dumps(header, separators=(",", ":"))
-        # use base64url to encode, instead of base64
         header_b64 = b64url_encode(header_str)
         
-        # * payload
         payload_str = json.dumps(payload, separators=(",", ":"))
         payload_b64 = b64url_encode(payload_str)
         
-        # * signature
         signature_str = header_b64 + "." + payload_b64
         signature = hmac.new(salt, signature_str.encode("utf-8"), digestmod=hashlib.sha256).digest()
         signature_b64 = b64url_encode(signature)
@@ -70,9 +62,6 @@ class BoardTests(TestCase):
     def delete_board_index(self, index, headers):
         return self.client.delete(f"/boards/{index}", **headers)
 
-
-    # ! Test section
-    # * Tests for login view
     def test_login_existing_user_correct_password(self):
         data = {"userName": "alice", "password": "123456"}
         res = self.client.post('/login', data=data, content_type='application/json')
@@ -95,8 +84,6 @@ class BoardTests(TestCase):
         self.assertTrue(User.objects.filter(name="NewUser").exists())
     
     
-    # * Tests for board
-    # normal case [GET]
     def test_boards_get(self):
         random.seed(9)
         res = self.client.get("/boards")
@@ -195,7 +182,6 @@ class BoardTests(TestCase):
         self.assertEqual(res.status_code, 403)
         self.assertEqual(res.json()['code'], 3)
     
-    # `board` key missing
     def test_add_board_without_board(self):
         random.seed(2)
         board_state = ''.join([random.choice("01") for _ in range(2500)])
@@ -210,7 +196,6 @@ class BoardTests(TestCase):
         self.assertFalse(Board.objects.filter(board_name=board_name).exists())
     
     
-    # + board key length incorrect
     def test_add_board_state_length_incorrect(self):
         length = random.randint(0, 2499)
         
@@ -226,7 +211,6 @@ class BoardTests(TestCase):
         self.assertFalse(Board.objects.filter(board_name=board_name).exists())
     
     
-    # + board with invalid char
     def test_add_board_state_invalid_char(self):
         board_state = ''.join([random.choice("0123") for _ in range(2500)])
         board_name = ''.join([random.choice("qwertyuiop12345678") for _ in range(50)])
@@ -249,7 +233,6 @@ class BoardTests(TestCase):
         self.assertFalse(Board.objects.filter(board_name=board_name).exists())
         
         
-    # + boardName key missing
     def test_add_board_without_board_name(self):
         board_state = ''.join([random.choice("01") for _ in range(2500)])
         board_name = ''.join([random.choice("qwertyuiop12345678") for _ in range(50)])
@@ -262,8 +245,6 @@ class BoardTests(TestCase):
         self.assertNotEqual(res.status_code, 200)
         self.assertFalse(Board.objects.filter(board_state=board_state).exists())
 
-
-    # + boardName key length incorrect
     def test_add_board_boardname_length(self):
         random.seed(6)
         for length in [0, 51, 255]:
@@ -278,8 +259,6 @@ class BoardTests(TestCase):
             self.assertNotEqual(res.status_code, 200)
             self.assertFalse(Board.objects.filter(board_state=board_state).exists())
 
-
-    # + userName key missing
     def test_add_board_username_missing(self):
         random.seed(7)
         board_state = ''.join([random.choice("01") for _ in range(2500)])
@@ -293,16 +272,12 @@ class BoardTests(TestCase):
         self.assertNotEqual(res.status_code, 200)
         self.assertFalse(Board.objects.filter(board_state=board_state).exists())
         
-    # + unsupported method
     def test_delete_boards(self):
         res = self.client.delete("/boards")
         self.assertEqual(res.json()['code'], -3)
         self.assertEqual(res.status_code, 405)
     
     
-    # * Tests for /boards/<index>
-    # GET
-    # + normal case
     def test_boards_index_get(self):
         index = 1
         res = self.get_board_index(index)
@@ -310,22 +285,18 @@ class BoardTests(TestCase):
         self.assertJSONEqual(res.content, {'code': 0, 'info': 'Succeed', 'board': '1'*2500, 'boardName': "alice's board", 'userName': 'alice'})
         self.assertEqual(res.status_code, 200)
     
-    # + index not int
     def test_boards_index_get_idx(self):
         index = "aaa"
         res = self.get_board_index(index)
         self.assertNotEqual(res.json()['code'], 0)
         self.assertNotEqual(res.status_code, 200)
 
-    # + do not exist
     def test_boards_index_get_do_not_exist(self):
         index = 2
         res = self.get_board_index(index)
         self.assertNotEqual(res.json()['code'], 0)
         self.assertEqual(res.status_code, 404)
 
-    # DELETE
-    # + normal case
     def test_boards_index_delete_do_not_exist(self):
         index = 1
         headers = self.generate_header("alice")
@@ -334,7 +305,6 @@ class BoardTests(TestCase):
         self.assertEqual(res.status_code, 200)
         self.assertEqual(len(Board.objects.all()), 0)
         
-    # + index not int
     def test_boards_index_delete_do_not_exist2(self):
         index = "aaa"
         headers = self.generate_header("alice")
@@ -342,7 +312,6 @@ class BoardTests(TestCase):
         self.assertNotEqual(res.json()['code'], 0)
         self.assertNotEqual(res.status_code, 200)
         
-    # + do not exist
     def test_boards_index_delete_do_not_exist3(self):
         index = 2
         headers = self.generate_header("alice")
@@ -350,7 +319,6 @@ class BoardTests(TestCase):
         self.assertNotEqual(res.json()['code'], 0)
         self.assertEqual(res.status_code, 404)
     
-    # + not authorized
     def test_boards_index_delete_not_owner(self):
         new_user = User.objects.create(name="aaaa", password="aaaa")
         board = Board.objects.create(board_state="1"*2500, board_name="aaaa's board", user=new_user)
@@ -361,8 +329,6 @@ class BoardTests(TestCase):
         self.assertNotEqual(res.json()['code'], 0)
         self.assertEqual(res.status_code, 403)
 
-
-    # + unsupported method
     def test_boards_index_unsupported(self):
         index = 1
         
@@ -374,8 +340,6 @@ class BoardTests(TestCase):
         self.assertNotEqual(res.json()['code'], 0)
         self.assertNotEqual(res.status_code, 200)
 
-
-    ### Testcases for user_board
     def test_user_board(self):
         res = self.client.get(f"/user/alice")
         self.assertEqual(res.status_code, 200)

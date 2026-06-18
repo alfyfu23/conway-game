@@ -1,11 +1,4 @@
-"""
-ASGI config for conwaygame project.
-
-It exposes the ASGI callable as a module-level variable named ``application``.
-
-For more information on this file, see
-https://docs.djangoproject.com/en/4.1/howto/deployment/asgi/
-"""
+"""conwaygame 项目的 ASGI 入口。"""
 
 import os
 

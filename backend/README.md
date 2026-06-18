@@ -1,82 +1,77 @@
-# Conway's Game of Life — Backend
+# 康威生命游戏 — 后端
 
-A Django REST API backend for Conway's Game of Life. It provides user
-authentication (JWT), and CRUD operations for game boards.
+基于 Django 的 REST API，提供用户登录（JWT 鉴权）与棋盘的增删改查。
 
-## Tech Stack
+## 技术栈
 
 - Python 3.11+ / Django 5.1
-- SQLite (default; swap for MySQL/PostgreSQL in production)
-- uWSGI (production serving)
+- SQLite（默认；生产环境可替换为 MySQL/PostgreSQL）
+- uWSGI（生产部署）
 
-## Project Structure
+## 目录结构
 
 ```
 backend/
-├── conwaygame/        # Django project package (settings, urls, wsgi/asgi)
-├── board/            # Core app: models, views, urls, tests
-├── utils/            # Shared helpers (request, require, jwt, time)
+├── conwaygame/        # 项目包（settings / urls / wsgi / asgi）
+├── board/            # 核心应用：models / views / urls / tests
+├── utils/            # 工具函数（请求、校验、JWT、时间）
 ├── manage.py
 ├── requirements.txt
 └── start.sh
 ```
 
-## API Endpoints
+## 接口列表
 
-| Method | Path              | Description                          |
-|--------|-------------------|--------------------------------------|
-| GET    | `/startup`        | Health check                         |
-| POST   | `/login`          | Register / login, returns a JWT      |
-| GET    | `/boards`         | List all boards                      |
-| POST   | `/boards`         | Create / update a board (auth)       |
-| GET    | `/boards/<id>`    | Get a single board                   |
-| DELETE | `/boards/<id>`    | Delete a board (owner only, auth)    |
-| GET    | `/user/<userName>`| List boards of a user                |
+| 方法   | 路径               | 说明                          |
+|--------|--------------------|-------------------------------|
+| GET    | `/startup`         | 健康检查                       |
+| POST   | `/login`           | 注册 / 登录，返回 JWT          |
+| GET    | `/boards`          | 获取全部棋盘                   |
+| POST   | `/boards`          | 新建 / 更新棋盘（需鉴权）       |
+| GET    | `/boards/<id>`     | 获取单个棋盘                   |
+| DELETE | `/boards/<id>`     | 删除棋盘（仅作者，需鉴权）       |
+| GET    | `/user/<userName>` | 获取某用户的棋盘列表            |
 
-### Response convention
+每个 JSON 响应都含 `code`（`0` 表示成功）与 `info` 字段；需鉴权的请求须携带 `Authorization: Bearer <token>`。
 
-Every JSON response carries a `code` field (`0` means success) and an `info`
-field. Authenticated requests must send `Authorization: Bearer <token>`.
-
-## Setup
+## 环境配置
 
 ```bash
-# 1. Create and activate a conda environment (Python 3.11)
+# 1. 创建并激活 conda 环境（Python 3.11）
 conda create -n django python=3.11 -y
 conda activate django
 
-# 2. Install dependencies
+# 2. 安装依赖
 pip install -r requirements.txt
 
-# 3. Initialize the database
+# 3. 初始化数据库
 python manage.py makemigrations board
 python manage.py migrate
 ```
 
-## Run (development)
+## 开发运行
 
 ```bash
 conda activate django
 python manage.py runserver
 ```
 
-The API listens on http://localhost:8000. Visit http://localhost:8000/startup
-to confirm it is up.
+服务监听 http://localhost:8000，访问 http://localhost:8000/startup 确认启动成功。
 
-## Run (production, uWSGI)
+## 生产部署（uWSGI）
 
 ```bash
 DEPLOY=1 bash start.sh
 ```
 
-## Test
+## 测试
 
 ```bash
-python manage.py test          # built-in tests
-sh test.sh                     # tests with coverage report
+python manage.py test          # 内置测试
+sh test.sh                     # 带覆盖率的测试
 ```
 
-## Configuration
+## 配置项
 
-- `JWT_SECRET` — override the HMAC salt used to sign tokens.
-- `DEPLOY` — set to disable `DEBUG` and run in production mode.
+- `JWT_SECRET` — 覆盖 JWT 签名盐值。
+- `DEPLOY` — 设置后关闭 `DEBUG`，进入生产模式。

@@ -1,69 +1,55 @@
 # conway-game
 
-A full-stack implementation of **Conway's Game of Life** with a Django REST
-backend and a Next.js frontend.
+**康威生命游戏（Conway's Game of Life）** 的全栈实现：Django REST 后端 + Next.js 前端。
 
-Users can draw patterns on a 50×50 grid, run the simulation (manual steps or
-auto-play), register / log in, and save / browse / delete their boards.
+用户可在 50×50 棋盘上绘制图案，单步或自动演化，并支持注册登录、保存 / 浏览 / 删除棋盘。
 
-## Architecture
+## 目录结构
 
 ```
 conway-game/
-├── backend/    # Django 5.1 REST API (JWT auth, board CRUD), SQLite
-│   ├── conwaygame/   # project package (settings, urls, wsgi/asgi)
-│   ├── board/        # core app: models, views, urls, tests
-│   └── utils/        # shared helpers (request, require, jwt, time)
-├── frontend/   # Next.js 15 + React 19 + Redux Toolkit client
-│   └── src/
-│       ├── pages/        # index (board), login, list
-│       ├── components/   # BoardUI, Square
-│       ├── redux/        # auth & board slices
-│       └── utils/        # game logic, network wrapper, types
-└── dev.sh      # one-command local dev launcher
+├── backend/    # Django 后端（JWT 鉴权 + 棋盘 CRUD，SQLite）
+│   ├── conwaygame/   # 项目包（settings / urls / wsgi / asgi）
+│   ├── board/        # 核心应用：models / views / urls / tests
+│   └── utils/        # 工具函数（请求、校验、JWT、时间）
+├── frontend/   # Next.js + React + Redux Toolkit 前端
+│   └── src/{pages,components,redux,utils,constants}
+└── dev.sh      # 一键启动脚本
 ```
 
-### How the two sides talk
+## 前后端通信
 
-The frontend calls relative `/api/*` endpoints. Next.js rewrites strip the
-`/api` prefix and proxy the request to the backend (`next.config.js`):
+前端请求相对路径 `/api/*`，由 `next.config.js` 的 rewrite 去掉 `/api` 前缀后代理到后端：
 
-| Frontend call            | → Backend route        |
-|--------------------------|------------------------|
-| `POST /api/login`        | `POST /login`          |
-| `GET  /api/boards`       | `GET  /boards`         |
-| `POST /api/boards`       | `POST /boards` (auth)  |
-| `GET  /api/boards/<id>`  | `GET  /boards/<id>`    |
-| `DELETE /api/boards/<id>`| `DELETE /boards/<id>`  |
-| `GET  /api/user/<name>`  | `GET  /user/<name>`    |
+| 前端请求                   | → 后端路由             |
+|----------------------------|------------------------|
+| `POST /api/login`          | `POST /login`          |
+| `GET  /api/boards`         | `GET  /boards`         |
+| `POST /api/boards`         | `POST /boards`（需鉴权）|
+| `GET  /api/boards/<id>`    | `GET  /boards/<id>`    |
+| `DELETE /api/boards/<id>`  | `DELETE /boards/<id>`  |
+| `GET  /api/user/<name>`    | `GET  /user/<name>`    |
 
-Since the proxy is server-side, the browser sees same-origin requests and no
-CORS configuration is required.
+代理在服务端进行，浏览器视为同源，无需配置 CORS。
 
-## Prerequisites
+## 环境要求
 
-- [Miniconda](https://docs.conda.io/projects/miniconda/) / Anaconda (for the Python backend)
-- Node.js 20+ and [pnpm](https://pnpm.io) (for the frontend)
+- [Miniconda](https://docs.conda.io/projects/miniconda/) / Anaconda（后端）
+- Node.js 20+ 与 [pnpm](https://pnpm.io)（前端）
 
-## Quick start (local dev)
+## 快速开始
 
 ```bash
 bash dev.sh
 ```
 
-This script will:
+该脚本会：创建/复用 conda 环境 `django`（python=3.11）并安装后端依赖 → 执行数据库迁移 → 启动后端 `http://localhost:8000` → 安装前端依赖 → 启动前端 `http://localhost:3000`。
 
-1. create a conda environment named `django` (python=3.11) if missing and install backend dependencies,
-2. run database migrations,
-3. start the Django backend on http://localhost:8000,
-4. install frontend dependencies with pnpm,
-5. start the Next.js frontend on http://localhost:3000.
+打开 http://localhost:3000 即可使用，`Ctrl+C` 停止全部。
 
-Open http://localhost:3000 and start playing. Press `Ctrl+C` to stop both.
+## 手动启动
 
-## Manual setup
-
-### Backend
+### 后端
 
 ```bash
 cd backend
@@ -75,7 +61,7 @@ python manage.py migrate
 python manage.py runserver        # http://localhost:8000
 ```
 
-### Frontend
+### 前端
 
 ```bash
 cd frontend
@@ -83,23 +69,23 @@ pnpm install
 pnpm dev                           # http://localhost:3000
 ```
 
-## Configuration
-
-| Variable       | Default                  | Description                                  |
-|----------------|--------------------------|----------------------------------------------|
-| `BACKEND_URL`  | `http://localhost:8000`  | Where the Next.js proxy forwards `/api/*` to |
-| `JWT_SECRET`   | built-in dev salt        | HMAC salt used to sign JWT tokens            |
-| `DEPLOY`       | unset                    | Set in production to disable Django `DEBUG`  |
-
-## Testing
+## 测试
 
 ```bash
-# Backend
-cd backend && python3 manage.py test     # or: sh test.sh (with coverage)
+# 后端
+cd backend && python manage.py test
 
-# Frontend
+# 前端
 cd frontend && pnpm test
 ```
+
+## 配置项
+
+| 变量           | 默认值                  | 说明                                       |
+|----------------|-------------------------|--------------------------------------------|
+| `BACKEND_URL`  | `http://localhost:8000` | 前端 `/api/*` 代理目标                      |
+| `JWT_SECRET`   | 内置开发盐值            | JWT 签名盐值                                |
+| `DEPLOY`       | 未设置                  | 设置后关闭 Django `DEBUG`（生产环境）        |
 
 ## License
 

@@ -79,14 +79,11 @@ it("Game logic test (Step board)", () => {
         let testBoard = stepBoard(initBoard);
         let gtBoard = stepBoardGT(initBoard);
         for (let it = 0; it < ITERATION_DEPTH; ++it) {
-            // Check size
             expect(testBoard.length).toEqual(BOARD_LENGTH);
             testBoard.forEach((val) => expect(val.length).toEqual(BOARD_LENGTH));
 
-            // Check equality
             expect(boardEqual(testBoard, gtBoard)).toBeTruthy();
 
-            // If the test above passed, here testBoard === gtBoard
             testBoard = stepBoard(testBoard);
             gtBoard = stepBoardGT(gtBoard);
         }

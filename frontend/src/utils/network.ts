@@ -48,7 +48,7 @@ export const request = async (
     const data = await response.json();
     const code = Number(data.code);
 
-    // HTTP status 401
+    // HTTP 状态码 401
     if (response.status === 401 && code === 2) {
         throw new NetworkError(
             NetworkErrorType.UNAUTHORIZED,
@@ -62,7 +62,7 @@ export const request = async (
         );
     }
 
-    // HTTP status 403
+    // HTTP 状态码 403
     if (response.status === 403 && code === 3) {
         throw new NetworkError(
             NetworkErrorType.REJECTED,
@@ -76,7 +76,7 @@ export const request = async (
         );
     }
 
-    // HTTP status 200
+    // HTTP 状态码 200
     if (response.status === 200 && code === 0) {
         return { ...data, code: undefined };
     }
